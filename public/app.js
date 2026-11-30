@@ -122,6 +122,8 @@ async function load() {
   elements.export.disabled = true;
   for (const id of ['period', 'age', 'race', 'reset']) elements[id].disabled = true;
   $('retry').disabled = true;
+  $('retry').setAttribute('aria-busy', 'true');
+  $('retry').textContent = 'Carregando…';
   elements['error-panel'].hidden = true;
   elements['empty-panel'].hidden = true;
   elements.dashboard.hidden = false;
@@ -161,6 +163,8 @@ async function load() {
   } finally {
     loading = false;
     $('retry').disabled = false;
+    $('retry').removeAttribute('aria-busy');
+    $('retry').textContent = 'Tentar novamente';
     elements.dashboard.setAttribute('aria-busy', 'false');
     for (const id of ['period', 'age', 'race', 'reset']) elements[id].disabled = !model;
     if (model) render();
