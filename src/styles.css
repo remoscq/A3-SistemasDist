@@ -22,19 +22,18 @@
   --color-modulo-eleicao: #8b5cf6;
   --color-modulo-populacao: #10b981;
 
-  /* Tokens estruturais compartilhados pelo Bahia API Hub */
-  --color-ink: #1e293b;
-  --color-ink-2: #475569;
-  --color-ink-3: #64748b;
-  --color-line: #f1f5f9;
-  --color-line-strong: #cbd5e1;
-  --color-background: #f8fafc;
+  /* Tons neutros (contraste sobre branco: ink 12,6:1 · ink-2 7,5:1 · ink-3 5,3:1) */
+  --color-ink: #333333;
+  --color-ink-2: #555555;
+  --color-ink-3: #6b6b6b;
+  --color-line: #d9d9d9;
+  --color-line-strong: #c2c2c2;
+  --color-canvas: #f2f2f2;
   --color-surface: #ffffff;
   --color-accent: var(--color-modulo-educacao);
   --color-accent-dark: color-mix(in srgb, var(--color-modulo-educacao) 82%, black);
   --color-accent-tint: color-mix(in srgb, var(--color-modulo-educacao) 9%, white);
   --color-compare: #858585;
-  --shadow-card: 0 4px 6px -1px rgb(0 0 0 / 0.05);
 
   --text-caption: 12px;
   --text-caption--line-height: 16px;
@@ -53,9 +52,9 @@
 }
 
 @layer base {
-  html { -webkit-text-size-adjust: 100%; scroll-padding-top: 68px; }
+  html { -webkit-text-size-adjust: 100%; }
   body {
-    @apply min-h-screen bg-background font-sans text-body text-ink antialiased;
+    @apply min-h-screen bg-canvas font-sans text-body text-ink antialiased;
   }
   h1, h2, h3 { @apply font-semibold text-ink; }
   a { @apply text-accent underline decoration-1 underline-offset-2 hover:text-accent-dark; }
@@ -76,7 +75,7 @@
     transition: border-color 0.15s, box-shadow 0.15s;
   }
   select:focus { @apply border-accent outline-none; box-shadow: inset 0 1px 1px rgb(0 0 0 / 0.075), 0 0 0 3px color-mix(in srgb, var(--color-accent) 25%, transparent); }
-  select:disabled { @apply bg-background text-ink-3; }
+  select:disabled { @apply bg-canvas text-ink-3; }
 }
 
 @layer components {
@@ -91,17 +90,18 @@
   .subsection-title { @apply mb-3 text-title-3; }
 
   /* Painel */
-  .card { @apply min-w-0 rounded-xl border border-slate-100 bg-surface p-6 shadow-card; }
+  .card { @apply min-w-0 rounded border border-line bg-surface p-5; box-shadow: 0 1px 2px rgb(0 0 0 / 0.05); }
   .panel-heading,
   .card > .section-heading:first-child,
   .stage-card > .stage-label {
-    @apply -mx-6 -mt-6 mb-4 flex min-h-11 flex-wrap items-center justify-between gap-x-3 gap-y-1 rounded-t-xl border-b border-line px-6 py-2.5;
-    background: var(--color-surface);
+    @apply -mx-5 -mt-5 mb-4 flex min-h-11 flex-wrap items-center justify-between gap-x-3 gap-y-1 rounded-t-[3px] border-b border-line px-5 py-2.5;
+    background: linear-gradient(to bottom, #fafafa, #ededed);
+    text-shadow: 0 1px 0 #fff;
   }
   .panel-heading, .section-heading h2, .section-heading h3, .section-heading h4 { @apply text-body font-semibold text-ink; }
 
   /* Barra de filtros */
-  .toolbar { @apply mb-5 grid items-end gap-4 py-6 sm:grid-cols-2 lg:grid-cols-[repeat(3,minmax(0,1fr))_auto]; }
+  .toolbar { @apply mb-5 grid items-end gap-4 py-4 sm:grid-cols-2 lg:grid-cols-[repeat(3,minmax(0,1fr))_auto]; }
   #g-filters.toolbar { @apply lg:grid-cols-[repeat(2,minmax(0,16rem))]; }
 
   /* Número principal no topo do gráfico */
@@ -114,8 +114,9 @@
   /* Painel recolhível (tabelas) */
   .disclosure { @apply p-0; }
   .disclosure > summary {
-    @apply flex min-h-11 cursor-pointer list-none items-center gap-3 rounded-t-xl px-6 py-2.5 text-body font-semibold text-ink select-none;
-    background: var(--color-surface);
+    @apply flex min-h-11 cursor-pointer list-none items-center gap-3 rounded-[3px] px-5 py-2.5 text-body font-semibold text-ink select-none;
+    background: linear-gradient(to bottom, #fafafa, #ededed);
+    text-shadow: 0 1px 0 #fff;
   }
   .disclosure > summary::-webkit-details-marker { display: none; }
   .disclosure > summary::before {
@@ -125,7 +126,7 @@
   .disclosure[open] > summary { @apply rounded-b-none border-b border-line; }
   .disclosure[open] > summary::before { transform: rotate(45deg) translate(-2px, -2px); }
   .disclosure > summary .small-badge { @apply ml-auto; }
-  .disclosure-body { @apply px-6 pb-6; }
+  .disclosure-body { @apply px-5 pb-5; }
   .disclosure-body .table-scroll { @apply mt-5; }
 
   /* Botões em relevo (gradiente + realce interno), pressionados com sombra interna */
@@ -136,7 +137,6 @@
   .button svg { @apply size-4 shrink-0; }
   .button:active:not(:disabled) { background-image: none; box-shadow: inset 0 3px 5px rgb(0 0 0 / 0.125); }
   .button:disabled { @apply opacity-55; box-shadow: none; }
-  .button[aria-busy=true] { @apply cursor-wait; }
   .button-primary {
     @apply border-accent-dark text-white hover:text-white;
     background: linear-gradient(to bottom, color-mix(in srgb, var(--color-accent) 88%, white), var(--color-accent));
@@ -224,7 +224,7 @@
   /* Tabelas (estilo .table .table-striped) */
   .table-scroll { @apply mt-4 overflow-x-auto rounded border border-line; }
   table { @apply w-full border-collapse text-left text-callout whitespace-nowrap; }
-  th { @apply border-b-2 border-line px-3 py-2 text-footnote font-semibold text-ink; background: var(--color-surface); }
+  th { @apply border-b-2 border-line px-3 py-2 text-footnote font-semibold text-ink; background: linear-gradient(to bottom, #fafafa, #efefef); text-shadow: 0 1px 0 #fff; }
   td { @apply border-t border-[#e5e5e5] px-3 py-2 text-ink-2; }
   tbody tr:nth-child(odd) td { @apply bg-[#f9f9f9]; }
   tbody tr:hover td { @apply bg-[#f0f0f0]; }
@@ -283,8 +283,8 @@
 /* Aumentar contraste (HIG: oferecer variante de alto contraste) */
 @media (prefers-contrast: more) {
   :root {
-    --color-ink-2: #1e293b;
-    --color-ink-3: #475569;
+    --color-ink-2: #333333;
+    --color-ink-3: #4d4d4d;
     --color-line: #9a9a9a;
     --color-line-strong: #767676;
     --color-compare: #666666;
