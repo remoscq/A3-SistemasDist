@@ -96,24 +96,51 @@
   .page-header { @apply mb-6 flex flex-col justify-between gap-4 border-b border-line pb-5 lg:flex-row lg:items-end; }
   .page-header h1 { @apply text-title-1 tracking-tight; }
   .page-header h2 { @apply text-title-2 tracking-tight; }
-  .page-header small { @apply ml-1 text-body font-normal text-ink-3; }
   .page-lead { @apply mt-2 max-w-2xl text-body text-ink-2; }
-  .page-meta { @apply mt-3 flex flex-wrap gap-x-2 gap-y-1 text-footnote text-ink-3; }
-  .page-meta > * + *::before { content: "·"; @apply mr-2 inline-block text-ink-3 no-underline; }
-  .page-actions { @apply flex flex-wrap gap-2 lg:shrink-0; }
+  .section-header { @apply mb-5 flex flex-wrap items-end justify-between gap-3 border-b border-line pb-3; }
+  .section-header h2 { @apply text-title-2 tracking-tight; }
+  .section-header small { @apply ml-1 text-body font-normal text-ink-3; }
+  .subsection-title { @apply mb-3 text-title-3; }
 
   /* Painel */
   .card { @apply min-w-0 rounded border border-line bg-surface p-5; box-shadow: 0 1px 2px rgb(0 0 0 / 0.05); }
   .panel-heading,
   .card > .section-heading:first-child,
-  .card > .metric-heading:first-child,
   .stage-card > .stage-label {
     @apply -mx-5 -mt-5 mb-4 flex min-h-11 flex-wrap items-center justify-between gap-x-3 gap-y-1 rounded-t-[3px] border-b border-line px-5 py-2.5;
     background: linear-gradient(to bottom, #fafafa, #ededed);
     text-shadow: 0 1px 0 #fff;
   }
-  .panel-heading, .section-heading h2, .section-heading h3, .metric-heading h2 { @apply text-body font-semibold text-ink; }
-  .section-description { @apply text-callout text-ink-2; }
+  .panel-heading, .section-heading h2, .section-heading h3, .section-heading h4 { @apply text-body font-semibold text-ink; }
+
+  /* Barra de filtros */
+  .toolbar { @apply mb-5 grid items-end gap-4 py-4 sm:grid-cols-2 lg:grid-cols-[repeat(3,minmax(0,1fr))_auto]; }
+  #g-filters.toolbar { @apply lg:grid-cols-[repeat(2,minmax(0,16rem))]; }
+
+  /* Número principal no topo do gráfico */
+  .headline { @apply flex flex-wrap items-baseline gap-x-3 gap-y-1; }
+  .headline-value { @apply text-[40px] leading-[46px] font-semibold tracking-tight text-ink tabular-nums; }
+  .headline-value .unit { @apply ml-0.5 text-title-3 font-normal tracking-normal text-ink-3; }
+  .headline-change { @apply text-callout font-medium text-ink-2 tabular-nums; }
+  .headline-context { @apply mt-1 text-footnote text-ink-3; }
+
+  /* Painel recolhível (tabelas) */
+  .disclosure { @apply p-0; }
+  .disclosure > summary {
+    @apply flex min-h-11 cursor-pointer list-none items-center gap-3 rounded-[3px] px-5 py-2.5 text-body font-semibold text-ink select-none;
+    background: linear-gradient(to bottom, #fafafa, #ededed);
+    text-shadow: 0 1px 0 #fff;
+  }
+  .disclosure > summary::-webkit-details-marker { display: none; }
+  .disclosure > summary::before {
+    content: ""; @apply size-2 shrink-0 border-r-2 border-b-2 border-ink-2;
+    transform: rotate(-45deg);
+  }
+  .disclosure[open] > summary { @apply rounded-b-none border-b border-line; }
+  .disclosure[open] > summary::before { transform: rotate(45deg) translate(-2px, -2px); }
+  .disclosure > summary .small-badge { @apply ml-auto; }
+  .disclosure-body { @apply px-5 pb-5; }
+  .disclosure-body .table-scroll { @apply mt-5; }
 
   /* Botões em relevo (gradiente + realce interno), pressionados com sombra interna */
   .button {
@@ -143,12 +170,15 @@
   .latest-label { @apply rounded-sm bg-accent px-1.5 py-px text-[11px] leading-4 font-semibold tracking-wide text-white; }
 
   /* Indicadores */
-  .metric-value { @apply text-[34px] leading-10 font-semibold tracking-tight text-ink tabular-nums; }
+  .metric-value { @apply font-semibold tracking-tight text-ink tabular-nums; }
   .metric-value .unit { @apply ml-1 text-body font-normal tracking-normal text-ink-3; }
   .metric-note { @apply mt-2 block text-footnote text-ink-3; }
 
   /* Cards de etapa (Guanambi): botões com cabeçalho de painel; o selecionado vira "panel-primary" */
+  .stage-list { @apply grid content-start gap-3 sm:grid-cols-3 lg:grid-cols-1; }
   .stage-card { @apply grid text-left hover:border-line-strong; }
+  .stage-card > .stage-label { @apply mb-3; }
+  .stage-card .metric-value { @apply text-[28px] leading-8; }
   .stage-card > .stage-label { @apply text-body font-semibold text-ink; }
   .stage-card[aria-pressed=true] { @apply border-accent-dark; box-shadow: 0 1px 3px rgb(0 0 0 / 0.12); }
   .stage-card[aria-pressed=true] > .stage-label {
@@ -159,10 +189,11 @@
   .stage-card[aria-pressed=true] > .stage-label::after { content: "Selecionado"; @apply text-caption font-medium text-white/85; }
 
   /* Mensagens de estado */
-  .feedback { @apply flex min-h-12 items-center py-2 text-footnote text-ink-3; }
+  .feedback { @apply mb-4 flex items-center text-footnote text-ink-3; }
+  .feedback:empty { @apply hidden; }
   .feedback[data-state=loading] { @apply text-accent; }
   .feedback[data-state=error] {
-    @apply my-3 min-h-0 rounded border border-[#dca7a7] px-4 py-2.5 text-[#a94442];
+    @apply rounded border border-[#dca7a7] px-4 py-2.5 text-[#a94442];
     background: linear-gradient(to bottom, #f2dede, #e7c3c3);
     box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.25), 0 1px 2px rgb(0 0 0 / 0.05);
     text-shadow: 0 1px 0 rgb(255 255 255 / 0.2);
@@ -181,7 +212,6 @@
   .chart-dot-latest { fill: var(--color-accent); stroke: #fff; stroke-width: 2.5; }
   .chart-value { font-family: var(--font-sans); fill: var(--color-ink); font-size: 13px; font-weight: 600; stroke: none; paint-order: stroke; }
   .chart-highlight { stroke: var(--color-line-strong); stroke-width: 1; stroke-dasharray: 3 4; }
-  .chart-caption { @apply mt-3 flex justify-between gap-3 text-footnote text-ink-3; }
   .chart-footnote { @apply mt-4 border-t border-line pt-3 text-footnote text-ink-3; }
   .chart-placeholder { @apply grid min-h-44 w-full place-items-center text-center text-callout text-ink-3; }
   .legend { @apply flex gap-4 text-footnote text-ink-2; }
@@ -232,8 +262,8 @@
   .segmented button:disabled { @apply opacity-55; }
 
   /* Comparação Guanambi × Bahia */
-  .subsection-heading { @apply mt-10 mb-4 flex flex-wrap items-end justify-between gap-3 border-b border-line pb-3; }
-  .subsection-heading h3 { @apply text-title-3; }
+  .subsection-heading { @apply mt-10 mb-3 flex flex-wrap items-end justify-between gap-3; }
+  .subsection-heading .subsection-title { @apply mb-0; }
   .compare-totals { @apply grid grid-cols-2 gap-4; }
   .compare-totals p { @apply grid gap-0.5; }
   .compare-name { @apply text-footnote text-ink-3; }
@@ -247,23 +277,14 @@
   .pair-fill-guanambi { fill: var(--color-accent); }
   .pair-fill-bahia { fill: var(--color-compare); }
 
-  /* Notas de fonte, em área rebaixada (.well) */
-  .well {
-    @apply mt-6 rounded border border-[#d6d6d6] px-5 py-4 text-footnote text-ink-2;
-    background: linear-gradient(to bottom, #e9e9e9, #efefef);
-    box-shadow: inset 0 1px 3px rgb(0 0 0 / 0.06), 0 1px 0 rgb(255 255 255 / 0.6);
-  }
-  .well h2, .well h3 { @apply mb-1 text-callout font-semibold text-ink; }
-  .well p + p { @apply mt-1; }
-  .source-timestamp { @apply mt-2 block text-ink-3; }
+  /* Linha de fonte ao fim de cada seção */
+  .source-note { @apply mt-5 text-footnote text-ink-3; }
+  .source-note a { @apply text-ink-2 hover:text-ink; }
 
   .section-divider { @apply mt-14 pt-2; }
   #dashboard[aria-busy=true], #g-dashboard[aria-busy=true] { @apply opacity-50; }
-  #refresh.loading svg { animation: spin 1s linear infinite; }
   .skip-link { @apply absolute -top-24 left-4 z-30 rounded bg-surface p-3 focus:top-4; }
 }
-
-@keyframes spin { to { transform: rotate(360deg); } }
 
 /* HIG: alvos de 44 pt em telas de toque */
 @media (pointer: coarse) {
@@ -288,7 +309,7 @@
 }
 
 @media print {
-  .navbar, .page-actions, #filters, #g-filters, .segmented, .skip-link, .button, .feedback { display: none; }
+  .navbar, #filters, #g-filters, .segmented, .skip-link, .button, .feedback { display: none; }
   main { max-width: none !important; padding: 0 !important; }
   .card { break-inside: avoid; box-shadow: none; }
   .table-scroll { overflow: visible; }

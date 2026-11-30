@@ -4,178 +4,154 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#f3f3f3">
-  <meta name="description" content="Consulte a taxa de escolarização na Bahia e a rede escolar de Guanambi, com dados oficiais do IBGE e do INEP.">
+  <meta name="description" content="Taxa de escolarização na Bahia e rede escolar de Guanambi, com dados do IBGE e do INEP.">
   <title>Educação na Bahia · Bahia API Hub</title>
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/styles.css">
   <script type="module" src="/app.js"></script>
 </head>
 <body>
-  <a class="skip-link" href="#indicadores">Ir para os indicadores</a>
+  <a class="skip-link" href="#indicadores">Ir para os dados</a>
   <header class="navbar">
     <div class="navbar-inner">
       <a class="navbar-brand" href="/"><img src="/favicon.svg" alt="" width="24" height="24">Bahia API Hub <span class="navbar-module">Educação</span></a>
       <nav class="navbar-links" aria-label="Seções">
-        <a href="#indicadores">Bahia</a>
+        <a href="#bahia">Bahia</a>
         <a href="#guanambi">Guanambi</a>
       </nav>
     </div>
   </header>
 
   <main class="mx-auto max-w-[1170px] px-4 pt-8 pb-12 sm:px-6">
-    <section class="page-header" aria-labelledby="page-title">
+    <div class="page-header">
       <div>
-        <h1 id="page-title">Taxa de escolarização na Bahia</h1>
-        <p class="page-lead">Proporção de pessoas que frequentam escola, por grupo de idade e cor ou raça.</p>
-        <p class="page-meta"><span>Bahia · UF 29</span><span>IBGE · PNAD Contínua anual</span><a href="https://sidra.ibge.gov.br/tabela/7139" target="_blank" rel="noopener noreferrer">Tabela 7139 no SIDRA</a></p>
+        <h1>Educação na Bahia</h1>
+        <p class="page-lead">Quem frequenta escola no estado e como evoluiu a rede escolar de Guanambi, com dados do IBGE e do INEP.</p>
       </div>
-      <div class="page-actions">
-        <button class="button button-secondary" id="refresh" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 7v5h-5M4 17v-5h5M6 7a7 7 0 0 1 12-1l2 3M4 15l2 3a7 7 0 0 0 12-1"/></svg>Atualizar</button>
-        <button class="button button-primary" id="export" type="button" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-4-4 4 4 4-4M5 16v4h14v-4"/></svg>Exportar CSV</button>
-      </div>
-    </section>
-
-    <form class="card" id="filters" aria-labelledby="filters-title">
-      <div class="section-heading"><h2 id="filters-title">Recorte dos dados</h2></div>
-      <div class="grid items-end gap-4 sm:grid-cols-2 lg:grid-cols-[minmax(0,0.7fr)_minmax(0,1fr)_minmax(0,1fr)_auto]">
-        <label>Período<select id="period" name="period" disabled><option>Carregando…</option></select></label>
-        <label>Grupo de idade<select id="age" name="age" disabled><option>Carregando…</option></select></label>
-        <label>Cor ou raça<select id="race" name="race" disabled><option>Carregando…</option></select></label>
-        <button class="button button-reset" id="reset" type="reset" disabled>Limpar filtros</button>
-      </div>
-    </form>
-    <div class="feedback" id="feedback" role="status" aria-live="polite">Consultando os dados do IBGE…</div>
-    <section class="card error-panel" id="error-panel" aria-labelledby="error-title" hidden>
-      <h2 id="error-title">Não foi possível carregar os dados</h2><p id="error-message"></p><button class="button button-primary" id="retry" type="button">Tentar novamente</button>
-    </section>
-    <section class="card empty-panel" id="empty-panel" hidden><h2>Nenhum dado disponível</h2><p>O IBGE não retornou observações para esta consulta. Tente atualizar mais tarde.</p></section>
-
-    <div id="dashboard" aria-busy="true">
-      <section class="grid gap-5 md:grid-cols-3" id="indicadores" aria-label="Indicadores do recorte selecionado">
-        <article class="card"><div class="metric-heading"><h2>Taxa de escolarização</h2></div><div class="metric-value" id="rate-value">—</div><p class="metric-note" id="rate-note">Aguardando consulta</p></article>
-        <article class="card"><div class="metric-heading"><h2>Variação entre períodos</h2></div><div class="metric-value" id="change-value">—</div><p class="metric-note" id="change-note">Comparação em pontos percentuais</p></article>
-        <article class="card"><div class="metric-heading"><h2>Coeficiente de variação</h2></div><div class="metric-value" id="cv-value">—</div><p class="metric-note">Variabilidade relativa da estimativa</p></article>
-      </section>
-
-      <div class="mt-5 grid gap-5 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
-        <section class="card" aria-labelledby="chart-title">
-          <div class="section-heading"><h2 id="chart-title">Série histórica</h2><span class="small-badge" id="chart-period">Aguardando dados</span></div>
-          <p class="section-description" id="chart-context">Taxa de escolarização na Bahia, em %.</p>
-          <div class="chart-container" id="chart"><p class="chart-placeholder">O gráfico aparecerá após a consulta.</p></div>
-          <div class="chart-caption"><span class="flex items-center gap-2"><i class="legend-dot" aria-hidden="true"></i>Taxa de escolarização</span><span>Unidade: %</span></div>
-          <p class="chart-footnote">Anos sem observações aparecem como lacunas na série.</p>
-        </section>
-        <section class="card" aria-labelledby="breakdown-title">
-          <div class="section-heading"><h2 id="breakdown-title">Comparação por idade</h2></div>
-          <p class="section-description" id="breakdown-context">Taxa de escolarização por faixa etária.</p>
-          <div class="breakdown" id="breakdown"><p class="chart-placeholder">Aguardando os dados…</p></div>
-          <p class="chart-footnote">Selecione uma faixa para filtrar os dados. Os grupos podem se sobrepor e não devem ser somados.</p>
-        </section>
-      </div>
-
-      <section class="card mt-5" aria-labelledby="table-title">
-        <div class="section-heading"><h2 id="table-title">Dados da série</h2><span class="small-badge" id="row-count">0 registros</span></div>
-        <p class="section-description" id="table-context">Série histórica para o recorte selecionado.</p>
-        <div class="table-scroll" tabindex="0" role="region" aria-label="Tabela de dados históricos, com rolagem horizontal">
-          <table><caption class="sr-only">Taxa de escolarização e coeficiente de variação para o recorte selecionado na Bahia.</caption>
-            <thead><tr><th scope="col">Período</th><th scope="col">Localidade</th><th scope="col">Grupo de idade</th><th scope="col">Cor ou raça</th><th scope="col" class="numeric">Escolarização (%)</th><th scope="col" class="numeric">Coef. de variação (%)</th></tr></thead>
-            <tbody id="table-body"></tbody>
-          </table>
-        </div>
-        <p class="table-note">Valores e símbolos de indisponibilidade reproduzidos conforme a publicação do IBGE.</p>
-      </section>
-
-      <aside class="well" aria-labelledby="source-title">
-        <h2 id="source-title">Sobre os dados</h2>
-        <p>A taxa considera as pessoas que frequentam escola no grupo selecionado. O coeficiente de variação expressa a variabilidade relativa da estimativa.</p>
-        <p>Fonte: IBGE · PNAD Contínua anual · <a href="https://sidra.ibge.gov.br/tabela/7139" target="_blank" rel="noopener noreferrer">Tabela 7139</a></p>
-        <p id="timestamp" class="source-timestamp"></p>
-      </aside>
     </div>
 
-    <section class="section-divider" id="guanambi" aria-labelledby="guanambi-title">
-      <div class="page-header">
-        <div>
-          <h2 id="guanambi-title">Guanambi em foco <small>município de referência</small></h2>
-          <p class="page-lead">Rede escolar do município segundo o Censo Escolar e indicadores do Censo Demográfico 2022, comparados com a Bahia.</p>
-          <p class="page-meta"><span>Código IBGE 2911709</span><span>INEP · Censo Escolar</span><span>IBGE · Censo 2022</span><a href="https://cidades.ibge.gov.br/brasil/ba/guanambi/panorama" target="_blank" rel="noopener noreferrer">Panorama no IBGE Cidades</a></p>
-        </div>
-        <div class="page-actions">
-          <button class="button button-secondary" id="g-export" type="button" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-4-4 4 4 4-4M5 16v4h14v-4"/></svg>Exportar CSV</button>
-        </div>
+    <section id="bahia" aria-labelledby="bahia-title">
+      <div class="section-header">
+        <h2 id="bahia-title">Taxa de escolarização</h2>
+        <button class="button button-secondary" id="export" type="button" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-4-4 4 4 4-4M5 16v4h14v-4"/></svg>Exportar CSV</button>
       </div>
 
-      <div class="feedback" id="g-feedback" role="status" aria-live="polite">Consultando os dados de Guanambi…</div>
+      <form class="card toolbar" id="filters" aria-label="Filtros da taxa de escolarização">
+        <label>Ano<select id="period" name="period" disabled><option>Carregando…</option></select></label>
+        <label>Idade<select id="age" name="age" disabled><option>Carregando…</option></select></label>
+        <label>Cor ou raça<select id="race" name="race" disabled><option>Carregando…</option></select></label>
+        <button class="button button-reset" id="reset" type="reset" disabled>Limpar filtros</button>
+      </form>
+      <div class="feedback" id="feedback" role="status" aria-live="polite">Carregando dados do IBGE…</div>
+      <section class="card error-panel" id="error-panel" aria-labelledby="error-title" hidden>
+        <h3 id="error-title">Não foi possível carregar os dados</h3><p id="error-message"></p><button class="button button-primary" id="retry" type="button">Tentar novamente</button>
+      </section>
+      <section class="card empty-panel" id="empty-panel" hidden><h3>Sem dados no momento</h3><p>O IBGE não retornou resultados. Tente atualizar mais tarde.</p></section>
+
+      <div id="dashboard" aria-busy="true">
+        <div class="grid gap-5 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]" id="indicadores">
+          <section class="card" aria-labelledby="chart-title">
+            <div class="section-heading"><h3 id="chart-title">Pessoas que frequentam escola</h3><span class="small-badge" id="chart-period">—</span></div>
+            <div class="headline">
+              <span class="headline-value" id="rate-value">—</span>
+              <span class="headline-change" id="rate-change"></span>
+            </div>
+            <p class="headline-context" id="rate-context"></p>
+            <div class="chart-container" id="chart"><p class="chart-placeholder">Carregando gráfico…</p></div>
+            <p class="chart-footnote" id="chart-gaps" hidden></p>
+          </section>
+          <section class="card" aria-labelledby="breakdown-title">
+            <div class="section-heading"><h3 id="breakdown-title">Por idade</h3><span class="small-badge" id="breakdown-year">—</span></div>
+            <div class="breakdown" id="breakdown"><p class="chart-placeholder">Carregando…</p></div>
+            <p class="chart-footnote">Clique numa faixa para filtrar. As faixas se sobrepõem (0 a 5 anos inclui 0 a 3 e 4 a 5), então não some os valores.</p>
+          </section>
+        </div>
+
+        <details class="card disclosure mt-5">
+          <summary><span>Tabela por ano</span><span class="small-badge" id="row-count">0 anos</span></summary>
+          <div class="disclosure-body">
+            <div class="table-scroll" tabindex="0" role="region" aria-label="Taxa de escolarização por ano">
+              <table><caption class="sr-only">Taxa de escolarização e coeficiente de variação por ano, para o recorte selecionado.</caption>
+                <thead><tr><th scope="col">Ano</th><th scope="col" class="numeric">Taxa de escolarização (%)</th><th scope="col" class="numeric">Coef. de variação (%)</th></tr></thead>
+                <tbody id="table-body"></tbody>
+              </table>
+            </div>
+            <p class="table-note">O coeficiente de variação indica a precisão da estimativa: quanto menor, mais confiável.</p>
+          </div>
+        </details>
+
+        <p class="source-note">Fonte: IBGE, PNAD Contínua (<a href="https://sidra.ibge.gov.br/tabela/7139" target="_blank" rel="noopener noreferrer">tabela 7139</a>).<span id="timestamp"></span></p>
+      </div>
+    </section>
+
+    <section class="section-divider" id="guanambi" aria-labelledby="guanambi-title">
+      <div class="section-header">
+        <h2 id="guanambi-title">Guanambi <small>município de referência</small></h2>
+        <button class="button button-secondary" id="g-export" type="button" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-4-4 4 4 4-4M5 16v4h14v-4"/></svg>Exportar CSV</button>
+      </div>
+
+      <div class="feedback" id="g-feedback" role="status" aria-live="polite">Carregando dados de Guanambi…</div>
       <section class="card error-panel" id="g-error-panel" aria-labelledby="g-error-title" hidden>
         <h3 id="g-error-title">Não foi possível carregar os dados de Guanambi</h3><p id="g-error-message"></p><button class="button button-primary" id="g-retry" type="button">Tentar novamente</button>
       </section>
 
       <div id="g-dashboard" aria-busy="true">
-        <form class="card" id="g-filters" aria-labelledby="g-filters-title">
-          <div class="section-heading"><h3 id="g-filters-title">Recorte do Censo Escolar</h3></div>
-          <div class="grid items-end gap-4 sm:grid-cols-2 lg:grid-cols-[minmax(0,0.7fr)_minmax(0,1fr)_minmax(0,1fr)]">
-            <label>Ano<select id="g-year" name="year" disabled><option>Carregando…</option></select></label>
-            <label>Indicador<select id="g-measure" name="measure" disabled></select></label>
-          </div>
+        <h3 class="subsection-title">Censo Escolar</h3>
+        <form class="card toolbar" id="g-filters" aria-label="Filtros do Censo Escolar">
+          <label>Ano<select id="g-year" name="year" disabled><option>Carregando…</option></select></label>
+          <label>Mostrar<select id="g-measure" name="measure" disabled></select></label>
         </form>
 
-        <section class="mt-5 grid gap-5 md:grid-cols-3" id="g-stages" aria-label="Indicador por etapa de ensino; selecione uma etapa para ver a série histórica"></section>
-
-        <div class="mt-5 grid gap-5 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
+        <div class="mt-5 grid gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
+          <div class="stage-list" id="g-stages" role="group" aria-label="Etapa de ensino exibida no gráfico"></div>
           <section class="card" aria-labelledby="g-chart-title">
-            <div class="section-heading"><h3 id="g-chart-title">Série histórica</h3><span class="small-badge" id="g-chart-period">Aguardando dados</span></div>
-            <p class="section-description" id="g-chart-context">Selecione uma etapa de ensino.</p>
-            <div class="chart-container" id="g-chart"><p class="chart-placeholder">O gráfico aparecerá após a consulta.</p></div>
-            <p class="chart-footnote">Selecione uma etapa nos cards acima para trocar a série. Docentes e escolas são contados em cada etapa em que atuam ou que oferecem; por isso, as etapas não devem ser somadas.</p>
-          </section>
-          <section class="card" aria-labelledby="g-table-title">
-            <div class="section-heading"><h3 id="g-table-title">Dados por etapa</h3><span class="small-badge" id="g-row-count">0 anos</span></div>
-            <p class="section-description" id="g-table-context">Série por etapa de ensino.</p>
-            <div class="table-scroll table-scroll-tall" tabindex="0" role="region" aria-label="Tabela do Censo Escolar de Guanambi por etapa, com rolagem">
-              <table><caption class="sr-only">Censo Escolar de Guanambi por ano e etapa de ensino.</caption>
-                <thead><tr><th scope="col">Ano</th><th scope="col" class="numeric">Infantil</th><th scope="col" class="numeric">Fundamental</th><th scope="col" class="numeric">Médio</th></tr></thead>
-                <tbody id="g-table-body"></tbody>
-              </table>
-            </div>
+            <div class="section-heading"><h4 id="g-chart-title">Série histórica</h4><span class="small-badge" id="g-chart-period">—</span></div>
+            <div class="chart-container" id="g-chart"><p class="chart-placeholder">Carregando gráfico…</p></div>
+            <p class="chart-footnote">Docentes e escolas entram em cada etapa em que atuam, por isso as etapas não somam o total do município.</p>
           </section>
         </div>
 
+        <details class="card disclosure mt-5">
+          <summary><span>Tabela por ano e etapa</span><span class="small-badge" id="g-row-count">0 anos</span></summary>
+          <div class="disclosure-body">
+            <div class="table-scroll table-scroll-tall" tabindex="0" role="region" aria-label="Censo Escolar de Guanambi por ano e etapa">
+              <table><caption class="sr-only">Censo Escolar de Guanambi por ano e etapa de ensino.</caption>
+                <thead><tr><th scope="col">Ano</th><th scope="col" class="numeric">Educação infantil</th><th scope="col" class="numeric">Ensino fundamental</th><th scope="col" class="numeric">Ensino médio</th></tr></thead>
+                <tbody id="g-table-body"></tbody>
+              </table>
+            </div>
+          </div>
+        </details>
+
         <div class="subsection-heading">
-          <div><h3>Censo Demográfico 2022</h3><p class="section-description mt-1">Guanambi comparado com a Bahia, em %.</p></div>
+          <h3 class="subsection-title">Censo 2022: Guanambi e Bahia</h3>
           <div class="legend" aria-hidden="true"><span><i class="legend-dot"></i>Guanambi</span><span><i class="legend-dot legend-dot-bahia"></i>Bahia</span></div>
         </div>
         <div class="grid gap-5 lg:grid-cols-2">
           <section class="card" aria-labelledby="g-literacy-title">
-            <div class="section-heading"><h3 id="g-literacy-title">Taxa de alfabetização</h3></div>
-            <p class="section-description mb-4">Pessoas de 15 anos ou mais que sabem ler e escrever.</p>
+            <div class="section-heading"><h4 id="g-literacy-title">Alfabetização</h4><span class="small-badge">15 anos ou mais</span></div>
             <div class="compare-totals">
               <p><span class="compare-name">Guanambi</span><span class="compare-value text-accent" id="g-literacy-guanambi">—</span></p>
               <p><span class="compare-name">Bahia</span><span class="compare-value" id="g-literacy-bahia">—</span></p>
             </div>
-            <div class="segmented" role="group" aria-label="Recorte da alfabetização">
+            <div class="segmented" role="group" aria-label="Detalhar alfabetização">
               <button type="button" id="g-literacy-sex" aria-pressed="true" disabled>Por sexo</button>
               <button type="button" id="g-literacy-race" aria-pressed="false" disabled>Por cor ou raça</button>
             </div>
-            <div class="pairs" id="g-literacy-bars"><p class="chart-placeholder">Aguardando os dados…</p></div>
-            <p class="chart-footnote">Em grupos com poucas pessoas no município, como amarela e indígena, pequenas diferenças absolutas alteram bastante a taxa.</p>
+            <div class="pairs" id="g-literacy-bars"><p class="chart-placeholder">Carregando…</p></div>
+            <p class="chart-footnote">Amarelos e indígenas são poucos no município, então poucas pessoas mudam bastante a taxa desses grupos.</p>
           </section>
           <section class="card" aria-labelledby="g-attendance-title">
-            <div class="section-heading"><h3 id="g-attendance-title">Frequência escolar por idade</h3></div>
-            <p class="section-description">Pessoas de cada faixa que frequentavam escola ou creche.</p>
-            <div class="pairs" id="g-attendance-bars"><p class="chart-placeholder">Aguardando os dados…</p></div>
-            <p class="chart-footnote">Taxa bruta: considera a frequência em qualquer etapa, independentemente da etapa adequada à idade.</p>
+            <div class="section-heading"><h4 id="g-attendance-title">Frequência à escola ou creche</h4><span class="small-badge">por idade</span></div>
+            <div class="pairs" id="g-attendance-bars"><p class="chart-placeholder">Carregando…</p></div>
+            <p class="chart-footnote">Conta quem frequenta qualquer etapa, mesmo fora da idade esperada para ela.</p>
           </section>
         </div>
 
-        <aside class="well" aria-labelledby="g-source-title">
-          <h3 id="g-source-title">Sobre os dados de Guanambi</h3>
-          <p>Matrículas, docentes e escolas vêm do Censo Escolar do INEP, publicados na API do IBGE Cidades. Alfabetização e frequência escolar vêm do Censo Demográfico 2022.</p>
-          <p>Fontes: <a href="https://cidades.ibge.gov.br/brasil/ba/guanambi/pesquisa/13/5902" target="_blank" rel="noopener noreferrer">IBGE Cidades · Ensino</a> · <a href="https://sidra.ibge.gov.br/tabela/9543" target="_blank" rel="noopener noreferrer">Tabela 9543</a> · <a href="https://sidra.ibge.gov.br/tabela/10056" target="_blank" rel="noopener noreferrer">Tabela 10056</a></p>
-          <p id="g-timestamp" class="source-timestamp"></p>
-        </aside>
+        <p class="source-note">Fontes: INEP, Censo Escolar, via <a href="https://cidades.ibge.gov.br/brasil/ba/guanambi/pesquisa/13/5902" target="_blank" rel="noopener noreferrer">IBGE Cidades</a>; IBGE, Censo 2022 (tabelas <a href="https://sidra.ibge.gov.br/tabela/9543" target="_blank" rel="noopener noreferrer">9543</a> e <a href="https://sidra.ibge.gov.br/tabela/10056" target="_blank" rel="noopener noreferrer">10056</a>).<span id="g-timestamp"></span></p>
       </div>
     </section>
-    <noscript><p class="card mt-6">Ative o JavaScript do navegador para consultar e visualizar os dados do IBGE.</p></noscript>
+    <noscript><p class="card mt-6">Ative o JavaScript para ver os dados.</p></noscript>
   </main>
 </body>
 </html>

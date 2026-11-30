@@ -1,6 +1,6 @@
 import { node, svgNode, setOptions } from './dom.js';
 import { renderLineChart, niceScale } from './chart.js';
-import { formatNumber } from './data.js';
+import { formatNumber, consultedAt } from './data.js';
 import { normalizeGuanambi, previousValue, formatInteger, censoEscolarToCsv, MEASURES, STAGES } from './guanambi-data.js';
 
 const $ = id => document.getElementById(id);
@@ -12,6 +12,9 @@ let stage = 'fundamental';
 let literacyGroup = 'sex';
 let currentRecords = [];
 let currentPoints = [];
+
+/** Complemento usado no título do gráfico, ex.: "Matrículas no ensino fundamental". */
+const STAGE_IN = { infantil: 'na educação infantil', fundamental: 'no ensino fundamental', medio: 'no ensino médio' };
 
 function percent(cell) {
   if (!cell) return '—';
@@ -36,12 +39,12 @@ function renderStages(records, year, measure) {
     const valueNode = node('span', 'metric-value', value === null ? (current?.raws[id] ?? '—') : formatInteger(value));
     if (value !== null) valueNode.append(node('span', 'unit', unit));
     button.append(valueNode);
-    let note = 'Sem ano anterior para comparar';
+    let note = 'Sem ano anterior para comparar.';
     if (value !== null && previous) {
       const diff = value - previous.values[id];
       const pct = previous.values[id] === 0 ? null : diff / previous.values[id] * 100;
       const signed = new Intl.NumberFormat('pt-BR', { signDisplay: 'exceptZero' }).format(diff);
-      note = `${signed}${pct === null ? '' : ` (${formatNumber(pct, true)}%)`} em relação a ${previous.year}`;
+      note = `${signed}${pct === null ? '' : ` (${formatNumber(pct, true)}%)`} desde ${previous.year}`;
     }
     button.append(node('span', 'metric-note', note));
     button.addEventListener('click', () => { stage = id; render(); });
@@ -53,14 +56,13 @@ function renderStages(records, year, measure) {
 function renderChart() {
   const measure = $('g-measure').value;
   const { label, unit } = MEASURES[measure];
-  const stageLabel = STAGES.find(([id]) => id === stage)[1];
   const scale = niceScale(Math.max(0, ...currentPoints.map(point => point.value ?? 0)));
   renderLineChart($('g-chart'), currentPoints, {
     max: scale.max,
     ticks: scale.ticks,
     axisFormat: formatInteger,
     valueFormat: formatInteger,
-    title: `${label} na ${stageLabel.toLowerCase()} em Guanambi`,
+    title: `${label} ${STAGE_IN[stage]} em Guanambi`,
     scaleDescription: `Escala de zero a ${formatInteger(scale.max)} ${unit}.`,
     emptyMessage: 'Não há valores numéricos para desenhar o gráfico deste recorte.'
   });
@@ -72,7 +74,7 @@ function renderTable(records, year) {
     const tr = node('tr', record.year === year ? 'latest-row' : '');
     const periodCell = node('td');
     const period = node('span', 'table-period', record.year);
-    if (record.year === year) period.append(node('span', 'latest-label', 'SELECIONADO'));
+    if (record.year === year) period.append(node('span', 'latest-label', 'selecionado'));
     periodCell.append(period);
     tr.append(periodCell);
     for (const [id] of STAGES) {
@@ -131,30 +133,26 @@ function render() {
   if (!model) return;
   const measure = $('g-measure').value, year = $('g-year').value;
   const { label } = MEASURES[measure];
-  const stageLabel = STAGES.find(([id]) => id === stage)[1];
   const records = measureRecords(measure);
   currentRecords = records.filter(record => record.year <= year);
   currentPoints = currentRecords.map(record => ({ year: record.year, value: record.values[stage] ?? null }));
   renderStages(records, year, measure);
-  $('g-chart-context').textContent = `${label} · ${stageLabel} · Guanambi`;
+  $('g-chart-title').textContent = `${label} ${STAGE_IN[stage]}`;
   $('g-chart-period').textContent = currentRecords.length ? `${currentRecords[0].year}–${year}` : year;
-  $('g-table-context').textContent = `${label} por etapa · até ${year}`;
   renderChart();
   renderTable(currentRecords, year);
   renderCensus();
   $('g-export').disabled = loading || !currentRecords.length;
   const feedback = $('g-feedback');
   feedback.dataset.state = failedRefresh ? 'error' : 'success';
-  feedback.textContent = failedRefresh
-    ? 'A atualização falhou. Exibindo a última consulta carregada; tente atualizar novamente.'
-    : `Consulta disponível · Censo Escolar ${year} · ${label.toLowerCase()} · Guanambi.`;
+  feedback.textContent = failedRefresh ? 'Não foi possível atualizar. Mostrando os dados anteriores.' : '';
 }
 
 function setDisabled(disabled) {
   for (const id of CONTROLS) $(id).disabled = disabled;
 }
 
-export async function loadGuanambi() {
+async function loadGuanambi() {
   if (loading) return;
   loading = true;
   failedRefresh = false;
@@ -165,28 +163,26 @@ export async function loadGuanambi() {
   $('g-dashboard').setAttribute('aria-busy', 'true');
   const feedback = $('g-feedback');
   feedback.dataset.state = 'loading';
-  feedback.textContent = 'Consultando os dados de Guanambi…';
+  feedback.textContent = 'Carregando dados de Guanambi…';
   try {
     const response = await fetch('/api/guanambi', { cache: 'no-cache', signal: AbortSignal.timeout(27000) });
-    if (!response.ok) throw new Error('Não foi possível consultar os dados de Guanambi agora. Confira sua conexão e tente novamente em instantes.');
+    if (!response.ok) throw new Error('As fontes não responderam. Tente novamente em alguns instantes.');
     const payload = await response.json();
     model = normalizeGuanambi(payload);
     const years = model.escolar.years;
     const latest = years.at(-1);
     setOptions($('g-year'), [...years].reverse().map(year => [year, year === latest ? `${year} · mais recente` : year]), $('g-year').value || latest);
-    const fetchedAt = new Date(payload.fetchedAt);
-    $('g-timestamp').textContent = Number.isFinite(fetchedAt.getTime())
-      ? `Consulta às fontes: ${new Intl.DateTimeFormat('pt-BR', { dateStyle: 'short', timeStyle: 'short' }).format(fetchedAt)} · cache de até 15 min.` : '';
+    $('g-timestamp').textContent = consultedAt(payload.fetchedAt);
   } catch (error) {
     if (!model) {
       $('g-dashboard').hidden = true;
       $('g-error-panel').hidden = false;
-      $('g-error-message').textContent = error.name === 'TimeoutError' ? 'A consulta demorou mais que o esperado. Tente novamente em instantes.' : error.message;
+      $('g-error-message').textContent = error.name === 'TimeoutError' ? 'As fontes demoraram demais para responder. Tente novamente em alguns instantes.' : error.message;
     } else {
       failedRefresh = true;
     }
     feedback.dataset.state = 'error';
-    feedback.textContent = 'Consulta de Guanambi indisponível no momento.';
+    feedback.textContent = '';
   } finally {
     loading = false;
     $('g-retry').disabled = false;

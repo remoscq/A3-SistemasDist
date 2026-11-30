@@ -1,10 +1,10 @@
-import { normalizeVariables, TOTAL_AGE, TOTAL_RACE, selectRecords, previousObservation, formatNumber, formatRaw, recordsToCsv } from './data.js';
+import { normalizeVariables, TOTAL_AGE, TOTAL_RACE, selectRecords, previousObservation, formatNumber, formatRaw, recordsToCsv, consultedAt } from './data.js';
 import { node, svgNode, setOptions } from './dom.js';
 import { renderLineChart } from './chart.js';
-import { initGuanambi, loadGuanambi } from './guanambi.js';
+import { initGuanambi } from './guanambi.js';
 
 const $ = id => document.getElementById(id);
-const elements = Object.fromEntries(['period', 'age', 'race', 'refresh', 'export', 'reset', 'feedback', 'dashboard', 'error-panel', 'empty-panel'].map(id => [id, $(id)]));
+const elements = Object.fromEntries(['period', 'age', 'race', 'export', 'reset', 'feedback', 'dashboard', 'error-panel', 'empty-panel'].map(id => [id, $(id)]));
 let model = null;
 let loading = false;
 let currentRows = [];
@@ -14,6 +14,18 @@ function metric(id, value, unit) {
   const target = $(id);
   target.replaceChildren(document.createTextNode(value));
   if (value !== '—') target.append(node('span', 'unit', unit));
+}
+
+
+/** Anos entre o primeiro e o último da série sem valor numérico, ex.: "2020 e 2021". */
+function gapYears(records) {
+  if (!records.length) return [];
+  const withValue = new Set(records.filter(record => record.rate !== null).map(record => Number(record.year)));
+  const gaps = [];
+  for (let year = Number(records[0].year) + 1; year < Number(records.at(-1).year); year++) {
+    if (!withValue.has(year)) gaps.push(String(year));
+  }
+  return gaps;
 }
 
 function renderChart(records) {
@@ -57,21 +69,20 @@ function renderTable(records, year) {
     const tr = node('tr', record.year === year ? 'latest-row' : '');
     const periodCell = node('td');
     const period = node('span', 'table-period', record.year);
-    if (record.year === year) period.append(node('span', 'latest-label', 'SELECIONADO'));
+    if (record.year === year) period.append(node('span', 'latest-label', 'selecionado'));
     periodCell.append(period);
-    tr.append(periodCell, node('td', '', record.location), node('td', '', record.ageName), node('td', '', record.raceName),
-      node('td', 'numeric rate-cell', formatRaw(record.rate, record.rateRaw)), node('td', 'numeric', formatRaw(record.cv, record.cvRaw)));
+    tr.append(periodCell, node('td', 'numeric rate-cell', formatRaw(record.rate, record.rateRaw)), node('td', 'numeric', formatRaw(record.cv, record.cvRaw)));
     fragment.append(tr);
   }
   if (!records.length) {
     const row = node('tr');
     const cell = node('td', '', 'Nenhum registro para este recorte.');
-    cell.colSpan = 6;
+    cell.colSpan = 3;
     row.append(cell);
     fragment.append(row);
   }
   $('table-body').replaceChildren(fragment);
-  $('row-count').textContent = `${records.length} ${records.length === 1 ? 'registro' : 'registros'}`;
+  $('row-count').textContent = `${records.length} ${records.length === 1 ? 'ano' : 'anos'}`;
 }
 
 function render() {
@@ -84,32 +95,30 @@ function render() {
   const current = records.find(record => record.year === year);
   const previous = previousObservation(records, year);
   metric('rate-value', formatNumber(current?.rate), '%');
-  $('rate-note').textContent = `${ageName === 'Total' ? 'Todas as idades' : ageName} · ${year}`;
-  metric('cv-value', formatNumber(current?.cv), '%');
   const change = current?.rate !== null && current?.rate !== undefined && previous ? current.rate - previous.rate : null;
-  metric('change-value', formatNumber(change, true), 'p.p.');
-  $('change-note').textContent = change === null ? 'Sem observação anterior para comparar' : `${previous.year} → ${year} · diferença em pontos percentuais`;
-  $('chart-context').textContent = `${ageName === 'Total' ? 'Todas as idades' : ageName} · Cor ou raça: ${raceName.toLowerCase()} · Bahia`;
+  $('rate-change').textContent = change === null ? '' : `${formatNumber(change, true)} p.p. desde ${previous.year}`;
+  const ageText = ageId === TOTAL_AGE ? 'Todas as idades' : ageName;
+  const raceText = raceId === TOTAL_RACE ? 'todas as cores ou raças' : `cor ou raça ${raceName.toLowerCase()}`;
+  $('rate-context').textContent = `${ageText}, ${raceText}, em ${year}.`;
   $('chart-period').textContent = records.length ? `${records[0].year}–${year}` : year;
-  $('breakdown-context').textContent = `${year} · Cor ou raça: ${raceName.toLowerCase()} · em %`;
-  $('table-context').textContent = `${ageName === 'Total' ? 'Todas as idades' : ageName} · Cor ou raça: ${raceName.toLowerCase()} · até ${year}`;
+  $('breakdown-year').textContent = year;
+  const gaps = gapYears(records);
+  $('chart-gaps').hidden = !gaps.length;
+  $('chart-gaps').textContent = gaps.length ? `Sem dados para ${new Intl.ListFormat('pt-BR', { type: 'conjunction' }).format(gaps)}.` : '';
   renderChart(records);
   renderBreakdown(year, raceId, ageId);
   renderTable(records, year);
   elements.export.disabled = loading || !records.length;
   elements.feedback.dataset.state = failedRefresh ? 'error' : 'success';
   elements.feedback.textContent = failedRefresh
-    ? 'A atualização falhou. Exibindo a última consulta carregada; tente atualizar novamente.'
-    : current?.rate === null || !current ? 'O IBGE não disponibilizou um valor numérico para o período e recorte selecionados.'
-      : `Consulta disponível · período ${year} · Bahia · filtros aplicados aos indicadores e à série histórica.`;
+    ? 'Não foi possível atualizar. Mostrando os dados anteriores.'
+    : current?.rate === null || !current ? `O IBGE não publicou valor para esse recorte em ${year}.` : '';
 }
 
 async function load() {
   if (loading) return;
   loading = true;
   failedRefresh = false;
-  elements.refresh.disabled = true;
-  elements.refresh.classList.add('loading');
   elements.export.disabled = true;
   for (const id of ['period', 'age', 'race', 'reset']) elements[id].disabled = true;
   $('retry').disabled = true;
@@ -118,10 +127,10 @@ async function load() {
   elements.dashboard.hidden = false;
   elements.dashboard.setAttribute('aria-busy', 'true');
   elements.feedback.dataset.state = 'loading';
-  elements.feedback.textContent = 'Consultando os dados do IBGE…';
+  elements.feedback.textContent = 'Carregando dados do IBGE…';
   try {
     const response = await fetch('/api/indicadores', { cache: 'no-cache', signal: AbortSignal.timeout(27000) });
-    if (!response.ok) throw new Error('Não foi possível consultar o IBGE agora. Confira sua conexão e tente novamente em instantes.');
+    if (!response.ok) throw new Error('O IBGE não respondeu. Tente novamente em alguns instantes.');
     const payload = await response.json();
     const nextModel = normalizeVariables(payload.variables);
     if (!nextModel.records.length) {
@@ -129,7 +138,7 @@ async function load() {
       currentRows = [];
       elements.dashboard.hidden = true;
       elements['empty-panel'].hidden = false;
-      elements.feedback.textContent = 'Consulta concluída sem observações disponíveis.';
+      elements.feedback.textContent = '';
       elements.feedback.dataset.state = 'success';
       return;
     }
@@ -138,23 +147,19 @@ async function load() {
     setOptions(elements.period, [...model.years].reverse().map(year => [year, year === latestYear ? `${year} · mais recente` : year]), elements.period.value || latestYear);
     setOptions(elements.age, model.ages.map(([id, name]) => [id, id === TOTAL_AGE ? 'Todas as idades' : name]), elements.age.value || TOTAL_AGE);
     setOptions(elements.race, model.races.map(([id, name]) => [id, id === TOTAL_RACE ? 'Todas as cores ou raças' : name]), elements.race.value || TOTAL_RACE);
-    const fetchedAt = new Date(payload.fetchedAt);
-    $('timestamp').textContent = Number.isFinite(fetchedAt.getTime())
-      ? `Consulta à fonte: ${new Intl.DateTimeFormat('pt-BR', { dateStyle: 'short', timeStyle: 'short' }).format(fetchedAt)} · cache de até 15 min.` : '';
+    $('timestamp').textContent = consultedAt(payload.fetchedAt);
   } catch (error) {
     if (!model) {
       elements.dashboard.hidden = true;
       elements['error-panel'].hidden = false;
-      $('error-message').textContent = error.name === 'TimeoutError' ? 'A consulta demorou mais que o esperado. Tente novamente em instantes.' : error.message;
+      $('error-message').textContent = error.name === 'TimeoutError' ? 'O IBGE demorou demais para responder. Tente novamente em alguns instantes.' : error.message;
     } else {
       failedRefresh = true;
     }
     elements.feedback.dataset.state = 'error';
-    elements.feedback.textContent = 'Consulta indisponível no momento.';
+    elements.feedback.textContent = '';
   } finally {
     loading = false;
-    elements.refresh.disabled = false;
-    elements.refresh.classList.remove('loading');
     $('retry').disabled = false;
     elements.dashboard.setAttribute('aria-busy', 'false');
     for (const id of ['period', 'age', 'race', 'reset']) elements[id].disabled = !model;
@@ -172,7 +177,6 @@ $('filters').addEventListener('reset', event => {
   elements.race.value = model.races.some(([id]) => id === TOTAL_RACE) ? TOTAL_RACE : model.races[0][0];
   render();
 });
-elements.refresh.addEventListener('click', () => { load(); loadGuanambi(); });
 $('retry').addEventListener('click', load);
 elements.export.addEventListener('click', () => {
   if (!currentRows.length) return;

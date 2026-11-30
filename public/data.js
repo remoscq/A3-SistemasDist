@@ -123,3 +123,12 @@ export function recordsToCsv(records) {
     r.cv === null ? r.cvRaw : String(r.cv).replace('.', ','), 'IBGE / SIDRA 7139']);
   return '\uFEFF' + [header, ...rows].map(row => row.map(csvCell).join(';')).join('\r\n');
 }
+
+/** Texto do horário da consulta à fonte, ex.: " Consultado em 26/11/2026 às 14:37." */
+export function consultedAt(iso) {
+  const date = new Date(iso);
+  if (!Number.isFinite(date.getTime())) return '';
+  const day = new Intl.DateTimeFormat('pt-BR', { dateStyle: 'short' }).format(date);
+  const time = new Intl.DateTimeFormat('pt-BR', { timeStyle: 'short' }).format(date);
+  return ` Consultado em ${day} às ${time}.`;
+}
