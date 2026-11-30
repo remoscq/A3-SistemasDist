@@ -19,6 +19,11 @@ export function createWorker(fetcher = fetch) {
     try {
       return Response.json(await fetchSwift(env.VAPOR_API_ORIGIN, fetcher), { headers });
     } catch (error) {
+      console.error('Erro ao consultar o Vapor:', {
+        name: error?.name,
+        message: error?.message,
+        status: error?.status
+      });
       return Response.json({ error: 'A API Swift está indisponível. Aguarde um momento e tente novamente.' }, {
         status: error.name === 'TimeoutError' || error.status === 504 ? 504 : 502, headers
       });
