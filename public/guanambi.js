@@ -158,8 +158,6 @@ async function loadGuanambi() {
   failedRefresh = false;
   setDisabled(true);
   $('g-retry').disabled = true;
-  $('g-retry').setAttribute('aria-busy', 'true');
-  $('g-retry').textContent = 'Carregando…';
   $('g-error-panel').hidden = true;
   $('g-dashboard').hidden = false;
   $('g-dashboard').setAttribute('aria-busy', 'true');
@@ -188,8 +186,6 @@ async function loadGuanambi() {
   } finally {
     loading = false;
     $('g-retry').disabled = false;
-    $('g-retry').removeAttribute('aria-busy');
-    $('g-retry').textContent = 'Tentar novamente';
     $('g-dashboard').setAttribute('aria-busy', 'false');
     setDisabled(!model);
     if (model) render();
