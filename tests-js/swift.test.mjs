@@ -7,7 +7,8 @@ const payload = { variables: [], fetchedAt: '2026-11-16T14:00:00Z', sourceUrl: '
 test('adaptador consulta a rota fixa Vapor sem comandos ou parâmetros do navegador', async () => {
   const result = await fetchSwiftIndicators('https://api.example.com', async (url, options) => {
     assert.equal(url, 'https://api.example.com/api/indicadores');
-    assert.equal(options.redirect, 'error');
+    // O Cloudflare Workers rejeita redirect: 'error'.
+    assert.equal(options.redirect, 'manual');
     assert.ok(options.signal instanceof AbortSignal);
     return Response.json(payload);
   });

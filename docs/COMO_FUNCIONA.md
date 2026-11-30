@@ -66,6 +66,7 @@ Os arquivos da interface estão na pasta `public/`:
 | `guanambi.js` | Seção de Guanambi: carregamento, filtros, cards, gráfico, tabela e barras comparativas |
 | `guanambi-data.js` | Dados de Guanambi: validação, transformação e geração de CSV |
 | `chart.js` | Gráfico de linha em SVG e cálculo de escala, usados pelas duas seções |
+| `theme.js` | Tema claro ou escuro, conforme o dispositivo ou o Bahia API Hub |
 | `dom.js` | Funções auxiliares para criar elementos e preencher listas de seleção |
 | `styles.css` | CSS gerado pelo Tailwind |
 | `favicon.svg` | Ícone do site |
@@ -213,9 +214,9 @@ Na execução com `npm run dev`, o navegador acessa diretamente o Vapor. O Cloud
 
 ## 10. Segurança
 
-O Vapor e o Worker aplicam cabeçalhos de segurança às respostas. A política CSP restringe as conexões da interface à mesma origem e, por padrão, permite incorporação em iframe apenas na mesma origem.
+O Vapor e o Worker aplicam cabeçalhos de segurança às respostas. A política CSP restringe as conexões da interface à mesma origem e, por padrão, permite incorporação em iframe apenas na mesma origem, no Bahia API Hub (`https://bahia-hub.vercel.app`) e no Hub em desenvolvimento (`http://localhost:5173`).
 
-Para integrar a interface a outro portal, será necessário incluir a origem HTTPS autorizada na diretiva `frame-ancestors` da CSP, tanto no Vapor quanto no Worker.
+A página segue o tema claro ou escuro do dispositivo, inclusive quando ele muda com a página aberta. Dentro do Hub, o tema enviado por ele com `postMessage` passa a valer no lugar do tema do dispositivo. `public/theme.js` aceita mensagens somente dessas duas origens e liga ou desliga a classe `dark`. Para integrar a interface a outro portal, inclua a origem dele na diretiva `frame-ancestors` da CSP, no Vapor e no Worker. Para receber o tema desse portal, inclua a origem também em `theme.js`.
 
 A URL de consulta ao IBGE é fixa. O navegador não escolhe comandos, caminhos de arquivos ou destinos externos para o servidor consultar.
 

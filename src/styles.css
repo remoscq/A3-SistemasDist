@@ -51,10 +51,52 @@
   --text-title-1--line-height: 36px;
 }
 
+/* Cores e acabamentos dos componentes. O tema escuro, no fim do arquivo, só troca estes valores e os do @theme. */
+@layer theme {
+  :root {
+    --canvas-finish: none;
+    --surface-finish: none;
+    --card-line: var(--color-line);
+    --card-shadow: 0 1px 2px rgb(0 0 0 / 0.05);
+    --card-selected-shadow: 0 1px 3px rgb(0 0 0 / 0.12);
+    --panel-finish: linear-gradient(to bottom, #fafafa, #ededed);
+    --table-head-finish: linear-gradient(to bottom, #fafafa, #efefef);
+    --emboss: 0 1px 0 #fff;
+    --control-finish: linear-gradient(to bottom, #ffffff, #e6e6e6);
+    --control-hover: #e6e6e6;
+    --control-hover-line: #adadad;
+    --control-pressed: #dcdcdc;
+    --control-shadow: inset 0 1px 0 rgb(255 255 255 / 0.15), 0 1px 1px rgb(0 0 0 / 0.075);
+    --pressed-shadow: inset 0 3px 5px rgb(0 0 0 / 0.125);
+    --field: var(--color-surface);
+    --field-shadow: inset 0 1px 1px rgb(0 0 0 / 0.075);
+    --select-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23555' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+    /* Fundos com texto branco; --color-accent também é usada em textos e linhas. */
+    --accent-fill: var(--color-accent);
+    --accent-fill-line: var(--color-accent-dark);
+    --badge: var(--color-ink-3);
+    --hover: #f5f5f5;
+    --row-line: #e5e5e5;
+    --row-odd: #f9f9f9;
+    --row-hover: #f0f0f0;
+    --grid-line: #e6e6e6;
+    --track-finish: linear-gradient(to bottom, #e6e6e6, #f2f2f2);
+    --track-shadow: inset 0 1px 2px rgb(0 0 0 / 0.1);
+    --bar: color-mix(in srgb, var(--color-accent) 45%, white);
+    --error-ink: #a94442;
+    --error-line: #dca7a7;
+    --error-finish: linear-gradient(to bottom, #f2dede, #e7c3c3);
+    --error-shadow: inset 0 1px 0 rgb(255 255 255 / 0.25), 0 1px 2px rgb(0 0 0 / 0.05);
+    --error-emboss: 0 1px 0 rgb(255 255 255 / 0.2);
+  }
+}
+
 @layer base {
   html { -webkit-text-size-adjust: 100%; }
   body {
     @apply min-h-screen bg-canvas font-sans text-body text-ink antialiased;
+    background-image: var(--canvas-finish);
+    background-repeat: repeat, no-repeat;
   }
   h1, h2, h3 { @apply font-semibold text-ink; }
   a { @apply text-accent underline decoration-1 underline-offset-2 hover:text-accent-dark; }
@@ -67,14 +109,14 @@
 
   /* Campo rebaixado (form-control) com o brilho de foco característico */
   select {
-    @apply h-9 w-full min-w-0 appearance-none rounded border border-line-strong bg-surface pr-8 pl-3 text-callout font-normal text-ink;
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23555' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+    @apply h-9 w-full min-w-0 appearance-none rounded border border-line-strong bg-(--field) pr-8 pl-3 text-callout font-normal text-ink;
+    background-image: var(--select-arrow);
     background-repeat: no-repeat;
     background-position: right 12px center;
-    box-shadow: inset 0 1px 1px rgb(0 0 0 / 0.075);
+    box-shadow: var(--field-shadow);
     transition: border-color 0.15s, box-shadow 0.15s;
   }
-  select:focus { @apply border-accent outline-none; box-shadow: inset 0 1px 1px rgb(0 0 0 / 0.075), 0 0 0 3px color-mix(in srgb, var(--color-accent) 25%, transparent); }
+  select:focus { @apply border-accent outline-none; box-shadow: var(--field-shadow), 0 0 0 3px color-mix(in srgb, var(--color-accent) 25%, transparent); }
   select:disabled { @apply bg-canvas text-ink-3; }
 }
 
@@ -90,13 +132,13 @@
   .subsection-title { @apply mb-3 text-title-3; }
 
   /* Painel */
-  .card { @apply min-w-0 rounded border border-line bg-surface p-5; box-shadow: 0 1px 2px rgb(0 0 0 / 0.05); }
+  .card { @apply min-w-0 rounded border border-(--card-line) bg-surface p-5; background-image: var(--surface-finish); box-shadow: var(--card-shadow); }
   .panel-heading,
   .card > .section-heading:first-child,
   .stage-card > .stage-label {
     @apply -mx-5 -mt-5 mb-4 flex min-h-11 flex-wrap items-center justify-between gap-x-3 gap-y-1 rounded-t-[3px] border-b border-line px-5 py-2.5;
-    background: linear-gradient(to bottom, #fafafa, #ededed);
-    text-shadow: 0 1px 0 #fff;
+    background: var(--panel-finish);
+    text-shadow: var(--emboss);
   }
   .panel-heading, .section-heading h2, .section-heading h3, .section-heading h4 { @apply text-body font-semibold text-ink; }
 
@@ -115,8 +157,8 @@
   .disclosure { @apply p-0; }
   .disclosure > summary {
     @apply flex min-h-11 cursor-pointer list-none items-center gap-3 rounded-[3px] px-5 py-2.5 text-body font-semibold text-ink select-none;
-    background: linear-gradient(to bottom, #fafafa, #ededed);
-    text-shadow: 0 1px 0 #fff;
+    background: var(--panel-finish);
+    text-shadow: var(--emboss);
   }
   .disclosure > summary::-webkit-details-marker { display: none; }
   .disclosure > summary::before {
@@ -132,29 +174,29 @@
   /* Botões em relevo (gradiente + realce interno), pressionados com sombra interna */
   .button {
     @apply inline-flex h-9 items-center justify-center gap-2 rounded border px-3.5 text-callout font-medium whitespace-nowrap no-underline;
-    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.15), 0 1px 1px rgb(0 0 0 / 0.075);
+    box-shadow: var(--control-shadow);
   }
   .button svg { @apply size-4 shrink-0; }
-  .button:active:not(:disabled) { background-image: none; box-shadow: inset 0 3px 5px rgb(0 0 0 / 0.125); }
+  .button:active:not(:disabled) { background-image: none; box-shadow: var(--pressed-shadow); }
   .button:disabled { @apply opacity-55; box-shadow: none; }
   .button-primary {
-    @apply border-accent-dark text-white hover:text-white;
-    background: linear-gradient(to bottom, color-mix(in srgb, var(--color-accent) 88%, white), var(--color-accent));
+    @apply border-(--accent-fill-line) text-white hover:text-white;
+    background: linear-gradient(to bottom, color-mix(in srgb, var(--accent-fill) 88%, white), var(--accent-fill));
     text-shadow: 0 -1px 0 rgb(0 0 0 / 0.2);
   }
-  .button-primary:hover:not(:disabled), .button-primary:active:not(:disabled) { background: var(--color-accent-dark); }
+  .button-primary:hover:not(:disabled), .button-primary:active:not(:disabled) { background: var(--accent-fill-line); }
   .button-secondary {
     @apply border-line-strong text-ink hover:text-ink;
-    background: linear-gradient(to bottom, #ffffff, #e6e6e6);
-    text-shadow: 0 1px 0 #fff;
+    background: var(--control-finish);
+    text-shadow: var(--emboss);
   }
-  .button-secondary:hover:not(:disabled), .button-secondary:active:not(:disabled) { @apply border-[#adadad]; background: #e6e6e6; }
+  .button-secondary:hover:not(:disabled), .button-secondary:active:not(:disabled) { @apply border-(--control-hover-line); background: var(--control-hover); }
   .button-reset { @apply border-transparent text-accent underline underline-offset-2 shadow-none hover:text-accent-dark; }
   .button-reset:disabled { @apply text-ink-3 no-underline; }
 
   /* Selos */
-  .small-badge { @apply inline-flex items-center rounded-full bg-ink-3 px-2 py-0.5 text-caption font-semibold text-white; text-shadow: none; }
-  .latest-label { @apply rounded-sm bg-accent px-1.5 py-px text-[11px] leading-4 font-semibold tracking-wide text-white; }
+  .small-badge { @apply inline-flex items-center rounded-full bg-(--badge) px-2 py-0.5 text-caption font-semibold text-white; text-shadow: none; }
+  .latest-label { @apply rounded-sm bg-(--accent-fill) px-1.5 py-px text-[11px] leading-4 font-semibold tracking-wide text-white; }
 
   /* Indicadores */
   .metric-value { @apply font-semibold tracking-tight text-ink tabular-nums; }
@@ -167,10 +209,10 @@
   .stage-card > .stage-label { @apply mb-3; }
   .stage-card .metric-value { @apply text-[28px] leading-8; }
   .stage-card > .stage-label { @apply text-body font-semibold text-ink; }
-  .stage-card[aria-pressed=true] { @apply border-accent-dark; box-shadow: 0 1px 3px rgb(0 0 0 / 0.12); }
+  .stage-card[aria-pressed=true] { @apply border-(--accent-fill-line); box-shadow: var(--card-selected-shadow); }
   .stage-card[aria-pressed=true] > .stage-label {
-    @apply border-accent-dark text-white;
-    background: linear-gradient(to bottom, color-mix(in srgb, var(--color-accent) 88%, white), var(--color-accent));
+    @apply border-(--accent-fill-line) text-white;
+    background: linear-gradient(to bottom, color-mix(in srgb, var(--accent-fill) 88%, white), var(--accent-fill));
     text-shadow: 0 -1px 0 rgb(0 0 0 / 0.2);
   }
   .stage-card[aria-pressed=true] > .stage-label::after { content: "Selecionado"; @apply text-caption font-medium text-white/85; }
@@ -180,10 +222,10 @@
   .feedback:empty { @apply hidden; }
   .feedback[data-state=loading] { @apply text-accent; }
   .feedback[data-state=error] {
-    @apply rounded border border-[#dca7a7] px-4 py-2.5 text-[#a94442];
-    background: linear-gradient(to bottom, #f2dede, #e7c3c3);
-    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.25), 0 1px 2px rgb(0 0 0 / 0.05);
-    text-shadow: 0 1px 0 rgb(255 255 255 / 0.2);
+    @apply rounded border border-(--error-line) px-4 py-2.5 text-(--error-ink);
+    background: var(--error-finish);
+    box-shadow: var(--error-shadow);
+    text-shadow: var(--error-emboss);
   }
   .error-panel, .empty-panel { @apply mb-6 py-10 text-center; }
   .error-panel h2, .error-panel h3, .empty-panel h2 { @apply text-title-3; }
@@ -192,11 +234,11 @@
   /* Gráfico de linha */
   .chart-container { @apply mt-4 flex min-h-60 items-center; }
   .chart-svg { @apply block h-auto w-full overflow-visible; }
-  .chart-grid { stroke: #e6e6e6; stroke-width: 1; }
+  .chart-grid { stroke: var(--grid-line); stroke-width: 1; }
   .chart-axis { font-family: var(--font-sans); font-size: 12px; fill: var(--color-ink-3); stroke: none; }
   .chart-line { stroke: var(--color-accent); stroke-width: 2.5; }
-  .chart-dot { fill: #fff; stroke: var(--color-accent); stroke-width: 2; }
-  .chart-dot-latest { fill: var(--color-accent); stroke: #fff; stroke-width: 2.5; }
+  .chart-dot { fill: var(--color-surface); stroke: var(--color-accent); stroke-width: 2; }
+  .chart-dot-latest { fill: var(--color-accent); stroke: var(--color-surface); stroke-width: 2.5; }
   .chart-value { font-family: var(--font-sans); fill: var(--color-ink); font-size: 13px; font-weight: 600; stroke: none; paint-order: stroke; }
   .chart-highlight { stroke: var(--color-line-strong); stroke-width: 1; stroke-dasharray: 3 4; }
   .chart-footnote { @apply mt-4 border-t border-line pt-3 text-footnote text-ink-3; }
@@ -209,13 +251,13 @@
   /* Barras horizontais com trilho rebaixado (como .progress) */
   .bar-track {
     @apply h-2 overflow-hidden rounded-sm;
-    background: linear-gradient(to bottom, #e6e6e6, #f2f2f2);
-    box-shadow: inset 0 1px 2px rgb(0 0 0 / 0.1);
+    background: var(--track-finish);
+    box-shadow: var(--track-shadow);
   }
   .bar-svg { @apply block h-2 w-full; stroke: none; }
-  .bar-fill { fill: color-mix(in srgb, var(--color-accent) 45%, white); }
+  .bar-fill { fill: var(--bar); }
   .breakdown { @apply mt-4 grid gap-0.5; }
-  .breakdown-item { @apply -mx-2 grid min-h-9 grid-cols-[100px_minmax(0,1fr)_52px] items-center gap-3 rounded px-2 py-1 text-left text-footnote text-ink-2 hover:bg-[#f5f5f5]; }
+  .breakdown-item { @apply -mx-2 grid min-h-9 grid-cols-[100px_minmax(0,1fr)_52px] items-center gap-3 rounded px-2 py-1 text-left text-footnote text-ink-2 hover:bg-(--hover); }
   .breakdown-item[aria-pressed=true] { @apply bg-accent-tint; box-shadow: inset 3px 0 0 var(--color-accent); }
   .breakdown-item[aria-pressed=true] .breakdown-label { @apply font-semibold text-ink; }
   .breakdown-item[aria-pressed=true] .bar-fill { fill: var(--color-accent); }
@@ -224,10 +266,10 @@
   /* Tabelas (estilo .table .table-striped) */
   .table-scroll { @apply mt-4 overflow-x-auto rounded border border-line; }
   table { @apply w-full border-collapse text-left text-callout whitespace-nowrap; }
-  th { @apply border-b-2 border-line px-3 py-2 text-footnote font-semibold text-ink; background: linear-gradient(to bottom, #fafafa, #efefef); text-shadow: 0 1px 0 #fff; }
-  td { @apply border-t border-[#e5e5e5] px-3 py-2 text-ink-2; }
-  tbody tr:nth-child(odd) td { @apply bg-[#f9f9f9]; }
-  tbody tr:hover td { @apply bg-[#f0f0f0]; }
+  th { @apply border-b-2 border-line px-3 py-2 text-footnote font-semibold text-ink; background: var(--table-head-finish); text-shadow: var(--emboss); }
+  td { @apply border-t border-(--row-line) px-3 py-2 text-ink-2; }
+  tbody tr:nth-child(odd) td { @apply bg-(--row-odd); }
+  tbody tr:hover td { @apply bg-(--row-hover); }
   td:first-child, td.rate-cell { @apply font-semibold text-ink; }
   tbody tr.latest-row td { @apply bg-accent-tint; }
   .numeric { @apply text-right tabular-nums; }
@@ -240,12 +282,12 @@
   .segmented { @apply mt-4 inline-flex; }
   .segmented button {
     @apply -ml-px h-8 border border-line-strong px-3 text-footnote font-medium text-ink first:ml-0 first:rounded-l last:rounded-r;
-    background: linear-gradient(to bottom, #ffffff, #e6e6e6);
-    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.15), 0 1px 1px rgb(0 0 0 / 0.075);
-    text-shadow: 0 1px 0 #fff;
+    background: var(--control-finish);
+    box-shadow: var(--control-shadow);
+    text-shadow: var(--emboss);
   }
-  .segmented button:hover:not(:disabled) { background: #e6e6e6; }
-  .segmented button[aria-pressed=true] { @apply relative font-semibold; background: #dcdcdc; box-shadow: inset 0 3px 5px rgb(0 0 0 / 0.125); }
+  .segmented button:hover:not(:disabled) { background: var(--control-hover); }
+  .segmented button[aria-pressed=true] { @apply relative font-semibold; background: var(--control-pressed); box-shadow: var(--pressed-shadow); }
   .segmented button:disabled { @apply opacity-55; }
 
   /* Comparação Guanambi × Bahia */
@@ -280,14 +322,80 @@
   .breakdown-item { @apply min-h-11; }
 }
 
+/*
+ * Tema escuro: alumínio anodizado cinza-escuro. A classe "dark" é aplicada por public/theme.js.
+ * O acabamento vem de um grão fino e acetinado, um reflexo suave e uma borda chanfrada de 1px
+ * (linha clara em cima, contorno escuro em volta). A impressão continua no tema claro.
+ */
+@media screen {
+  :root.dark {
+    color-scheme: dark;
+    --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.7' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 .16 0 0 0 -.05'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23g)'/%3E%3C/svg%3E");
+
+    --color-ink: #eceef0;
+    --color-ink-2: #c9cdd1;
+    --color-ink-3: #b4b9be;
+    --color-line: #4b5055;
+    --color-line-strong: #5c6267;
+    --color-canvas: #222426;
+    --color-surface: #303336;
+    --color-accent: #b5b1ff;
+    --color-accent-dark: #d2cfff;
+    --color-accent-tint: #3c3c55;
+    --color-compare: #8f959b;
+
+    --canvas-finish: var(--grain), linear-gradient(to bottom, #2d3033, #222426 28rem);
+    --surface-finish: var(--grain), linear-gradient(160deg, #373a3e, #2d3033 70%);
+    --card-line: #17181a;
+    --card-shadow: inset 0 1px 0 rgb(255 255 255 / 0.09), 0 1px 3px rgb(0 0 0 / 0.35);
+    --card-selected-shadow: var(--card-shadow);
+    --panel-finish: linear-gradient(to bottom, #595e63 1px, #43474b 1px, #383b3f);
+    --table-head-finish: linear-gradient(to bottom, #43474b, #393d41);
+    --emboss: 0 -1px 0 rgb(0 0 0 / 0.4);
+    --control-finish: linear-gradient(to bottom, #52575c, #42464a);
+    --control-hover: #585d62;
+    --control-hover-line: #7a8187;
+    --control-pressed: #2b2e31;
+    --control-shadow: inset 0 1px 0 rgb(255 255 255 / 0.1), 0 1px 2px rgb(0 0 0 / 0.3);
+    --pressed-shadow: inset 0 2px 5px rgb(0 0 0 / 0.45);
+    --field: #26282b;
+    --field-shadow: inset 0 1px 2px rgb(0 0 0 / 0.4);
+    --select-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23c9cdd1' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+    --accent-fill: #5853bd;
+    --accent-fill-line: #4642a0;
+    --badge: #5a5f65;
+    --hover: #3d4145;
+    --row-line: #43474b;
+    --row-odd: #34373b;
+    --row-hover: #3f4347;
+    --grid-line: #474b50;
+    --track-finish: linear-gradient(to bottom, #1f2123, #27292c);
+    --track-shadow: inset 0 1px 2px rgb(0 0 0 / 0.45), 0 1px 0 rgb(255 255 255 / 0.05);
+    --bar: #8985d4;
+    --error-ink: #f3bdba;
+    --error-line: #7d4745;
+    --error-finish: linear-gradient(to bottom, #533333, #462c2c);
+    --error-shadow: inset 0 1px 0 rgb(255 255 255 / 0.08), 0 1px 2px rgb(0 0 0 / 0.3);
+    --error-emboss: 0 -1px 0 rgb(0 0 0 / 0.3);
+  }
+}
+
 /* Aumentar contraste (HIG: oferecer variante de alto contraste) */
 @media (prefers-contrast: more) {
-  :root {
+  :root:not(.dark) {
     --color-ink-2: #333333;
     --color-ink-3: #4d4d4d;
     --color-line: #9a9a9a;
     --color-line-strong: #767676;
     --color-compare: #666666;
+  }
+  :root.dark {
+    --color-ink-2: #eceef0;
+    --color-ink-3: #d3d6da;
+    --color-line: #8b9197;
+    --color-line-strong: #a3a9af;
+    --card-line: #8b9197;
+    --color-compare: #c0c5ca;
   }
 }
 
