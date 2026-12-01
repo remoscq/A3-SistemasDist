@@ -106,7 +106,7 @@ Todas as rotas aceitam somente `GET`. Outros métodos em rotas da API retornam *
 | --- | --- |
 | `GET /api/indicadores` | Taxa de escolarização da Bahia (tabela 7139) |
 | `GET /api/guanambi` | Censo Escolar e Censo 2022 de Guanambi, com a Bahia como comparação |
-| `GET /health` | Verifica se o servidor responde; não consulta o IBGE |
+| `GET /health` | Verifica se o servidor responde; não consulta o IBGE. Também está disponível no Worker, que encaminha a chamada ao Vapor |
 
 ### `GET /api/indicadores`
 

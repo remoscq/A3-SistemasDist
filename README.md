@@ -27,7 +27,7 @@ Abra **http://127.0.0.1:3000** e mantenha o terminal aberto. O comando compila o
 | --- | --- |
 | `GET /api/indicadores` | Escolarização da Bahia, horário da consulta, URL da fonte e `provider: "swift"` |
 | `GET /api/guanambi` | Censo Escolar e Censo 2022 de Guanambi, com a Bahia como comparação |
-| `GET /health` | Verifica se o servidor está respondendo |
+| `GET /health` | Verifica se o servidor está respondendo; a página usa esta rota para tirá-lo do repouso |
 
 O botão de atualizar respeita o cache de 15 minutos. Falhas na consulta retornam HTTP 502; timeout retorna 504. Os endpoints externos, parâmetros e formatos de resposta estão em [docs/API.md](docs/API.md).
 
@@ -41,7 +41,7 @@ npm run test:swift
 
 ## Cloudflare
 
-O Cloudflare Worker serve a interface e encaminha `/api/indicadores` e `/api/guanambi` para o Vapor. **O servidor Swift precisa ser hospedado separadamente**, com uma URL HTTPS.
+O Cloudflare Worker serve a interface e encaminha `/health`, `/api/indicadores` e `/api/guanambi` para o Vapor. **O servidor Swift precisa ser hospedado separadamente**, com uma URL HTTPS.
 
 Após publicar o Vapor, substitua a URL de exemplo pela origem real do servidor:
 
@@ -49,6 +49,8 @@ Após publicar o Vapor, substitua a URL de exemplo pela origem real do servidor:
 npx --yes wrangler@4 login
 npm run deploy -- --var VAPOR_API_ORIGIN:https://api.seu-dominio.com
 ```
+
+O Vapor do projeto está no plano gratuito do Render (`https://bahia-educacao-api.onrender.com`), que entra em repouso após 15 minutos sem acessos. Ao abrir, a página chama `/health` para acordá-lo e mostra o carregamento normal até os dados chegarem.
 
 Para testar o Worker localmente, mantenha o Vapor aberto e execute em outro terminal:
 

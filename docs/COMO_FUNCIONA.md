@@ -67,6 +67,7 @@ Os arquivos da interface estão na pasta `public/`:
 | `guanambi-data.js` | Dados de Guanambi: validação, transformação e geração de CSV |
 | `chart.js` | Gráfico de linha em SVG e cálculo de escala, usados pelas duas seções |
 | `theme.js` | Tema claro ou escuro, conforme o dispositivo ou o Bahia API Hub |
+| `wake.js` | Acorda o servidor e espera ele responder antes de carregar os dados |
 | `dom.js` | Funções auxiliares para criar elementos e preencher listas de seleção |
 | `styles.css` | CSS gerado pelo Tailwind |
 | `favicon.svg` | Ícone do site |
@@ -111,6 +112,10 @@ As rotas principais são:
 | Rota inexistente | HTTP 404 |
 
 O endpoint `/health` verifica a disponibilidade da aplicação; ele não consulta o IBGE.
+
+O servidor usa o plano gratuito do Render, que o coloca em repouso após 15 minutos sem acessos. Em um teste em 01/12/2026, ele levou cerca de 22 segundos para voltar, e a primeira consulta aos dados levou mais 6. Juntos, esses tempos passavam do limite de 25 segundos do Worker.
+
+Por isso, antes de pedir os dados, a página chama `/health` (`public/wake.js`). Essa chamada acorda o servidor. Enquanto isso, a página mostra a mensagem normal de carregamento. Se a chamada falhar porque o servidor ainda está iniciando, a página tenta de novo a cada 3 segundos. Depois de 90 segundos, ela não faz novas tentativas e mostra o botão **Tentar novamente**, que repete o processo. As duas seções compartilham a mesma espera. A consulta aos dados só começa depois, com o próprio limite de tempo.
 
 ## 6. Consultas às fontes e respostas JSON
 
@@ -193,13 +198,13 @@ Nesse modelo, o caminho é:
 Navegador → Cloudflare Worker → servidor Vapor → IBGE
 ```
 
-O Worker entrega os arquivos de `public/` e encaminha `/api/indicadores` e `/api/guanambi` para o servidor Vapor, validando o formato das respostas antes de repassá-las. O endereço do backend é definido em `VAPOR_API_ORIGIN`, por exemplo:
+O Worker entrega os arquivos de `public/` e encaminha `/health`, `/api/indicadores` e `/api/guanambi` para o servidor Vapor, validando o formato das respostas antes de repassá-las. O endereço do backend é definido em `VAPOR_API_ORIGIN`, por exemplo:
 
 ```text
 https://api.seu-dominio.com
 ```
 
-Essa variável recebe somente a origem, sem o caminho `/api/indicadores`. Sem ela, a rota da API no Worker retorna HTTP 503. A configuração exige HTTPS em produção e permite HTTP apenas para origens locais.
+Essa variável recebe somente a origem, sem o caminho `/api/indicadores`. Sem ela, as rotas encaminhadas pelo Worker retornam HTTP 503. A configuração exige HTTPS em produção e permite HTTP apenas para origens locais.
 
 | Arquivo | Responsabilidade |
 | --- | --- |
@@ -279,7 +284,7 @@ docker run --rm -p 8080:8080 bahia-educacao
 Até a elaboração deste documento:
 
 - O servidor Vapor compilou com o build nativo.
-- Os **15 testes Swift** e os **25 testes JavaScript** passaram (25/11/2026).
+- Os **15 testes Swift** (30/11/2026) e os **30 testes JavaScript** (01/12/2026) passaram.
 - As rotas HTTP foram verificadas no servidor real em execução, incluindo uma consulta real às três fontes de Guanambi.
 - A repetição das consultas reutilizou o cache e o servidor continuou respondendo.
 - O build Docker e a publicação em produção ainda não foram validados.

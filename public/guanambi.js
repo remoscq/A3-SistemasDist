@@ -1,6 +1,7 @@
 import { node, svgNode, setOptions } from './dom.js';
 import { renderLineChart, niceScale } from './chart.js';
 import { formatNumber, consultedAt } from './data.js';
+import { wakeServer } from './wake.js';
 import { normalizeGuanambi, previousValue, formatInteger, censoEscolarToCsv, MEASURES, STAGES } from './guanambi-data.js';
 
 const $ = id => document.getElementById(id);
@@ -165,6 +166,7 @@ async function loadGuanambi() {
   feedback.dataset.state = 'loading';
   feedback.textContent = 'Carregando dados de Guanambi…';
   try {
+    await wakeServer();
     const response = await fetch('/api/guanambi', { cache: 'no-cache', signal: AbortSignal.timeout(27000) });
     if (!response.ok) throw new Error('As fontes não responderam. Tente novamente em alguns instantes.');
     const payload = await response.json();

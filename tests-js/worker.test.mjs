@@ -115,3 +115,23 @@ test('Worker encaminha /api/guanambi ao Vapor e aplica as mesmas regras de méto
   const failing = createWorker(async () => new Response('', { status: 504 }));
   assert.equal((await failing.fetch(request('/api/guanambi'), env)).status, 504);
 });
+
+test('Worker encaminha /health ao Vapor e informa quando ele ainda está iniciando', async () => {
+  const health = { status: 'ok', provider: 'swift' };
+  const worker = createWorker(async url => {
+    assert.equal(url, 'https://swift.example.com/health');
+    return Response.json(health);
+  });
+  const response = await worker.fetch(request('/health'), env);
+  assert.equal(response.status, 200);
+  assert.equal(response.headers.get('cache-control'), 'no-store');
+  assertSecured(response);
+  assert.deepEqual(await response.json(), health);
+  assert.equal((await worker.fetch(request('/health'), {})).status, 503);
+
+  const sleeping = createWorker(async () => { throw new DOMException('Demorou', 'TimeoutError'); });
+  assert.equal((await sleeping.fetch(request('/health'), env)).status, 504);
+  for (const invalid of [() => new Response('<html>Iniciando</html>'), () => Response.json({ status: 'erro', provider: 'swift' })]) {
+    assert.equal((await createWorker(async () => invalid()).fetch(request('/health'), env)).status, 502);
+  }
+});

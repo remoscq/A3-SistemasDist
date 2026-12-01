@@ -1,8 +1,9 @@
-import { fetchSwiftIndicators, fetchSwiftGuanambi } from '../lib/swift.js';
+import { fetchSwiftHealth, fetchSwiftIndicators, fetchSwiftGuanambi } from '../lib/swift.js';
 import { SECURITY_HEADERS } from '../lib/headers.js';
 
-/** Rotas da API encaminhadas ao servidor Vapor. */
+/** Rotas encaminhadas ao servidor Vapor. */
 const ROUTES = {
+  '/health': fetchSwiftHealth,
   '/api/indicadores': fetchSwiftIndicators,
   '/api/guanambi': fetchSwiftGuanambi
 };

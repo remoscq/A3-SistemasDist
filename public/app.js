@@ -2,6 +2,7 @@ import { normalizeVariables, TOTAL_AGE, TOTAL_RACE, selectRecords, previousObser
 import { node, svgNode, setOptions } from './dom.js';
 import { renderLineChart } from './chart.js';
 import { initGuanambi } from './guanambi.js';
+import { wakeServer } from './wake.js';
 
 const $ = id => document.getElementById(id);
 const elements = Object.fromEntries(['period', 'age', 'race', 'export', 'reset', 'feedback', 'dashboard', 'error-panel', 'empty-panel'].map(id => [id, $(id)]));
@@ -129,6 +130,7 @@ async function load() {
   elements.feedback.dataset.state = 'loading';
   elements.feedback.textContent = 'Carregando dados do IBGE…';
   try {
+    await wakeServer();
     const response = await fetch('/api/indicadores', { cache: 'no-cache', signal: AbortSignal.timeout(27000) });
     if (!response.ok) throw new Error('O IBGE não respondeu. Tente novamente em alguns instantes.');
     const payload = await response.json();
