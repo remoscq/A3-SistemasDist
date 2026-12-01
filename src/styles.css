@@ -258,7 +258,7 @@
   .bar-fill { fill: var(--bar); }
   .breakdown { @apply mt-4 grid gap-0.5; }
   .breakdown-item { @apply -mx-2 grid min-h-9 grid-cols-[100px_minmax(0,1fr)_52px] items-center gap-3 rounded px-2 py-1 text-left text-footnote text-ink-2 hover:bg-(--hover); }
-  .breakdown-item[aria-pressed=true] { @apply bg-accent-tint; box-shadow: inset 3px 0 0 var(--color-accent); }
+  .breakdown-item[aria-pressed=true] { @apply bg-accent-tint; }
   .breakdown-item[aria-pressed=true] .breakdown-label { @apply font-semibold text-ink; }
   .breakdown-item[aria-pressed=true] .bar-fill { fill: var(--color-accent); }
   .breakdown-value { @apply text-right font-medium text-ink tabular-nums; }
@@ -324,8 +324,10 @@
 
 /*
  * Tema escuro: alumínio anodizado cinza-escuro. A classe "dark" é aplicada por public/theme.js.
- * O acabamento vem de um grão fino e acetinado, um reflexo suave e uma borda chanfrada de 1px
- * (linha clara em cima, contorno escuro em volta). A impressão continua no tema claro.
+ * São dois acabamentos: a base (página) é jateada, com grão fino, e os cartões são placas lisas
+ * e acetinadas, com reflexo suave, borda chanfrada e sombra. O grão fica só na base: se os dois
+ * tivessem a mesma textura, os cartões pareceriam apenas áreas mais claras do fundo.
+ * A impressão continua no tema claro.
  */
 @media screen {
   :root.dark {
@@ -337,19 +339,19 @@
     --color-ink-3: #b4b9be;
     --color-line: #4b5055;
     --color-line-strong: #5c6267;
-    --color-canvas: #222426;
-    --color-surface: #303336;
+    --color-canvas: #1d1f21;
+    --color-surface: #34383c;
     --color-accent: #b5b1ff;
     --color-accent-dark: #d2cfff;
     --color-accent-tint: #3c3c55;
     --color-compare: #8f959b;
 
-    --canvas-finish: var(--grain), linear-gradient(to bottom, #2d3033, #222426 28rem);
-    --surface-finish: var(--grain), linear-gradient(160deg, #373a3e, #2d3033 70%);
-    --card-line: #17181a;
-    --card-shadow: inset 0 1px 0 rgb(255 255 255 / 0.09), 0 1px 3px rgb(0 0 0 / 0.35);
+    --canvas-finish: var(--grain), linear-gradient(to bottom, #27292c, #1d1f21 28rem);
+    --surface-finish: linear-gradient(165deg, #3f4347, #35393d 45%, #313438);
+    --card-line: #141517;
+    --card-shadow: inset 0 1px 0 rgb(255 255 255 / 0.14), inset 0 -1px 0 rgb(0 0 0 / 0.18), 0 1px 2px rgb(0 0 0 / 0.45), 0 6px 14px rgb(0 0 0 / 0.22);
     --card-selected-shadow: var(--card-shadow);
-    --panel-finish: linear-gradient(to bottom, #595e63 1px, #43474b 1px, #383b3f);
+    --panel-finish: linear-gradient(to bottom, #62676c 1px, #484c51 1px, #3c4044);
     --table-head-finish: linear-gradient(to bottom, #43474b, #393d41);
     --emboss: 0 -1px 0 rgb(0 0 0 / 0.4);
     --control-finish: linear-gradient(to bottom, #52575c, #42464a);
@@ -364,11 +366,11 @@
     --accent-fill: #5853bd;
     --accent-fill-line: #4642a0;
     --badge: #5a5f65;
-    --hover: #3d4145;
-    --row-line: #43474b;
-    --row-odd: #34373b;
-    --row-hover: #3f4347;
-    --grid-line: #474b50;
+    --hover: #44494e;
+    --row-line: #474c51;
+    --row-odd: #3a3e42;
+    --row-hover: #44494e;
+    --grid-line: #4b5055;
     --track-finish: linear-gradient(to bottom, #1f2123, #27292c);
     --track-shadow: inset 0 1px 2px rgb(0 0 0 / 0.45), 0 1px 0 rgb(255 255 255 / 0.05);
     --bar: #8985d4;
